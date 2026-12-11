@@ -76,3 +76,31 @@ IMPORTANT
   discovery. Keep it as-is; it is what unlocks search_catalog.
 * Be gentle: fetch pages sequentially (the script already does). The stores
   rate-limit aggressively on other paths.
+
+---------------------------------------------------------------------------
+FULL CSV EXPORTS (included in this repo)
+---------------------------------------------------------------------------
+goodgames.csv   154,417 products   (88 MB)
+gameology.csv    31,718 products   (21 MB)
+jbhifi.csv      108,631 products   (44 MB)
+
+These were produced with the Storefront GraphQL API, because /products.json
+is blocked and the UCP search_catalog tool caps at 1,000 results per query.
+
+Two exporters are included:
+
+  fetch_storefront.py       - Storefront API, cursor paging, 250/page.
+                              Fast, but Shopify caps a single query at
+                              25,000 items, so use it for small/medium stores.
+
+  fetch_storefront_full.py  - Same API, but partitions on created_at date
+                              ranges so it gets the ENTIRE catalogue past the
+                              25,000 cap, de-duplicating by product id.
+                              Use this for the big stores.
+
+    python3 fetch_storefront_full.py goodgames
+    python3 fetch_storefront_full.py jbhifi --out jbhifi.csv
+
+The public Storefront access token is read from each store's homepage
+automatically (or pass --token). The raw M/Power Query files are also copied
+as .txt alongside the .pq files (same content).
